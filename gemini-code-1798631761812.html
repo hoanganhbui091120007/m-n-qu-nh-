@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gửi em, An à... ❤️</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2b0612 0%, #0d0208 65%, #000000 100%);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Dòng gợi ý chạm */
+    #hint {
+      position: fixed;
+      bottom: 7%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      color: rgba(255, 225, 225, 0.95);
+      text-shadow: 0 0 12px rgba(255, 70, 90, 0.9);
+      pointer-events: none;
+      animation: pulseText 1.8s infinite ease-in-out;
+      text-align: center;
+      width: 90%;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.45; transform: translateX(-50%) scale(0.98); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.03); }
+    }
+
+    /* Các dòng chữ bay ở phần dưới */
+    .floating-wish {
+      position: fixed;
+      z-index: 2;
+      color: rgba(255, 190, 200, 0.85);
+      font-size: 0.95rem;
+      font-style: italic;
+      text-shadow: 0 0 10px rgba(255, 50, 90, 0.8);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatAcross 14s linear forwards;
+    }
+
+    @keyframes floatAcross {
+      from { transform: translateX(110vw); opacity: 0; }
+      10% { opacity: 0.9; }
+      90% { opacity: 0.9; }
+      to { transform: translateX(-110%); opacity: 0; }
+    }
+
+    /* CẢNH 2: CHÀNG TRAI TÓC IVY LEAGUE GỬI LÁ THƯ */
+    #boy-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(45, 10, 24, 0.55) 0%, rgba(10, 2, 8, 0.8) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+    }
+
+    #boy-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .boy-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(35px) scale(0.9);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #boy-overlay.show .boy-wrapper {
+      transform: translateY(0) scale(1);
+    }
+
+    .boy-speech {
+      margin-bottom: 12px;
+      padding: 10px 18px;
+      border-radius: 18px;
+      background: rgba(255, 240, 245, 0.14);
+      border: 1px solid rgba(255, 180, 195, 0.45);
+      backdrop-filter: blur(4px);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: #ffe8ed;
+      text-shadow: 0 0 10px rgba(255, 90, 120, 0.6);
+      position: relative;
+    }
+
+    .boy-svg {
+      width: 240px;
+      height: 270px;
+      overflow: visible;
+      filter: drop-shadow(0 0 22px rgba(255, 90, 120, 0.35));
+    }
+
+    .held-letter {
+      transform-origin: 155px 155px;
+      animation: offerLetter 1.8s infinite ease-in-out;
+    }
+
+    @keyframes offerLetter {
+      0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+      50% { transform: translateY(-6px) rotate(2deg) scale(1.06); }
+    }
+
+    /* CẢNH 3: LÁ THƯ HIỆN RA (CÓ HIỆU ỨNG LƯỚT XUỐNG) */
+    #letter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 2, 6, 0.68);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      padding: 20px;
+    }
+
+    #letter-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      width: min(460px, 92vw);
+      max-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(145deg, rgba(60, 14, 28, 0.94), rgba(25, 6, 15, 0.96));
+      border: 1px solid rgba(255, 160, 180, 0.45);
+      border-radius: 18px;
+      padding: 26px 22px 24px;
+      box-shadow: 0 0 40px rgba(255, 50, 90, 0.35), inset 0 0 25px rgba(255, 180, 120, 0.1);
+      text-align: center;
+      transform: translateY(30px) scale(0.92);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    #letter-overlay.show .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .photo-box {
+      width: 150px;
+      height: 110px;
+      margin: -62px auto 14px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid #ffe4c4;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      background: #2b1018;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .letter-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-style: italic;
+      color: #ffd7d7;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+      text-shadow: 0 0 12px rgba(255, 90, 120, 0.8);
+    }
+
+    .letter-scroll {
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 8px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      text-align: left;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 140, 165, 0.55) transparent;
+    }
+
+    .letter-scroll::-webkit-scrollbar { width: 5px; }
+    .letter-scroll::-webkit-scrollbar-track { background: transparent; }
+    .letter-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 140, 165, 0.55);
+      border-radius: 10px;
+    }
+
+    #letter-text {
+      font-size: 1.03rem;
+      line-height: 1.75;
+      color: #ffeef2;
+      white-space: pre-wrap;
+      padding-bottom: 12px;
+    }
+
+    .close-btn {
+      margin-top: 16px;
+      align-self: center;
+      flex-shrink: 0;
+      padding: 8px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 190, 200, 0.6);
+      background: rgba(255, 60, 100, 0.25);
+      color: #fff;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .close-btn:hover { background: rgba(255, 60, 100, 0.55); }
+
+    /* CẢNH 4: TẶNG HOA HỒNG */
+    #rose-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(50, 12, 26, 0.88) 0%, rgba(10, 2, 8, 0.96) 100%);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      padding: 20px;
+    }
+
+    #rose-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rose-scene-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(30px) scale(0.92);
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #rose-overlay.show .rose-scene-wrapper {
+      transform: translateY(0) scale(1);
+    }
+
+    .rose-caption {
+      margin-bottom: 14px;
+      padding: 10px 20px;
+      border-radius: 18px;
+      background: rgba(255, 240, 245, 0.14);
+      border: 1px solid rgba(255, 180, 195, 0.45);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: #ffe8ed;
+      text-shadow: 0 0 10px rgba(255, 90, 120, 0.6);
+      max-width: 90vw;
+    }
+
+    .rose-svg {
+      width: min(380px, 92vw);
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 0 22px rgba(255, 90, 120, 0.35));
+    }
+
+    .bouquet-group {
+      transform-origin: 183px 140px;
+      animation: offerRose 2s infinite ease-in-out;
+    }
+
+    @keyframes offerRose {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    .floating-love {
+      animation: floatLove 2.2s infinite ease-in-out;
+    }
+
+    @keyframes floatLove {
+      0%, 100% { transform: translateY(0); opacity: 0.75; }
+      50% { transform: translateY(-10px); opacity: 1; }
+    }
+
+    .restart-btn {
+      margin-top: 18px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 190, 200, 0.6);
+      background: rgba(255, 60, 100, 0.3);
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .restart-btn:hover { background: rgba(255, 60, 100, 0.6); }
+
+    /* CẢNH 5: VIDEO BÊN PHẢI + CHỮ BÊN TRÁI + TRÁI TIM ĐỎ BAY */
+    #video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(45, 8, 22, 0.94) 0%, rgba(8, 2, 6, 0.98) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    #video-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .video-layout {
+      position: relative;
+      z-index: 2;
+      width: min(980px, 95vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .video-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .love-title {
+      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+      font-weight: 700;
+      font-style: italic;
+      color: #ffe4e6;
+      text-shadow:
+        0 0 14px rgba(255, 60, 95, 0.9),
+        0 0 32px rgba(255, 30, 75, 0.65);
+      animation: glowPulse 2.2s infinite ease-in-out;
+      margin-bottom: 24px;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    .video-right {
+      flex: 1.1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .video-frame {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 160, 180, 0.55);
+      box-shadow: 0 0 36px rgba(255, 45, 90, 0.35);
+      background: #000;
+    }
+
+    .video-frame video {
+      width: 100%;
+      max-height: 75vh;
+      display: block;
+      object-fit: contain;
+    }
+
+    .red-hearts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .floating-red-heart {
+      position: absolute;
+      bottom: -40px;
+      color: #e11d48;
+      text-shadow: 0 0 10px rgba(255, 40, 80, 0.85);
+      animation: riseHeart linear forwards;
+      opacity: 0;
+    }
+
+    @keyframes riseHeart {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(-110vh) scale(1.15); opacity: 0; }
+    }
+
+    @media (max-width: 720px) {
+      .video-layout { flex-direction: column; gap: 18px; }
+      .love-title { margin-bottom: 12px; }
+      .video-frame video { max-height: 52vh; }
+    }
+
+    /* CẢNH 6: CÂU HỎI "ĐỒNG Ý LÀM NGƯỜI YÊU TỚ NHÁ?" + NÚT KHÔNG CHẠY LINH TINH */
+    #question-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(60, 12, 30, 0.92) 0%, rgba(10, 2, 8, 0.97) 100%);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #question-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .question-box {
+      padding: 36px 28px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(65, 16, 32, 0.92), rgba(26, 6, 16, 0.95));
+      border: 1px solid rgba(255, 165, 185, 0.45);
+      box-shadow: 0 0 42px rgba(255, 50, 95, 0.35);
+      max-width: min(460px, 92vw);
+    }
+
+    .question-text {
+      font-size: clamp(1.4rem, 4vw, 1.9rem);
+      font-weight: 700;
+      color: #ffe4ec;
+      text-shadow: 0 0 16px rgba(255, 65, 105, 0.85);
+      margin-bottom: 26px;
+      line-height: 1.4;
+    }
+
+    .choice-buttons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+    }
+
+    .btn-yes, .btn-no {
+      padding: 12px 30px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      box-shadow: 0 0 22px rgba(244, 63, 94, 0.7);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 30px rgba(244, 63, 94, 0.95);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffe4e6;
+      border: 1px solid rgba(255, 190, 200, 0.5);
+      transition: left 0.12s ease, top 0.12s ease;
+    }
+
+    /* CẢNH 7: HỘP QUÀ MỞ RA MẨU GIẤY "CHÚC BẠN MAY MẮN LẦN SAU" */
+    #gift-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(65, 14, 34, 0.92) 0%, rgba(10, 2, 8, 0.97) 100%);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s ease;
+      padding: 20px;
+    }
+
+    #gift-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gift-title {
+      font-size: 1.25rem;
+      color: #ffe4ec;
+      margin-bottom: 36px;
+      text-align: center;
+      text-shadow: 0 0 12px rgba(255, 90, 120, 0.8);
+    }
+
+    .gift-stage {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .gift-box {
+      position: relative;
+      width: 150px;
+      height: 120px;
+      background: linear-gradient(145deg, #f43f5e, #be123c);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 12px 35px rgba(244, 63, 94, 0.45);
+      animation: giftWiggle 1.6s infinite ease-in-out;
+    }
+
+    .gift-stage.opened .gift-box { animation: none; }
+
+    @keyframes giftWiggle {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-4deg) scale(1.03); }
+      40% { transform: rotate(4deg) scale(1.03); }
+      60% { transform: rotate(-2deg); }
+      80% { transform: rotate(2deg); }
+    }
+
+    .gift-ribbon-v {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+    }
+
+    .gift-lid {
+      position: absolute;
+      top: -28px;
+      left: -10px;
+      width: 170px;
+      height: 36px;
+      background: linear-gradient(145deg, #fb7185, #e11d48);
+      border-radius: 8px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      z-index: 4;
+    }
+
+    .gift-lid::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      height: 100%;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 26px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gift-bow::before,
+    .gift-bow::after {
+      content: "";
+      width: 28px;
+      height: 24px;
+      border: 6px solid #fde047;
+      border-radius: 50% 50% 0 50%;
+      transform: rotate(35deg);
+    }
+
+    .gift-bow::after {
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-35deg);
+    }
+
+    .gift-stage.opened .gift-lid {
+      transform: translate(55px, -110px) rotate(38deg);
+      opacity: 0.9;
+    }
+
+    .gift-note {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.3);
+      width: 220px;
+      padding: 18px 14px;
+      background: #fffbeb;
+      color: #9f1239;
+      border: 2px dashed #fb7185;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.08rem;
+      line-height: 1.45;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+      transition: transform 0.75s cubic-bezier(0.22, 1.3, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .gift-stage.opened .gift-note {
+      transform: translateX(-50%) translateY(-108px) scale(1);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="canvas"></canvas>
+  <div id="hint">Chạm vào trái tim để nhận thư nhé...</div>
+
+  <!-- CẢNH 2: CHÀNG TRAI GỬI LÁ THƯ -->
+  <div id="boy-overlay">
+    <div class="boy-wrapper">
+      <div class="boy-speech">"Anh có một lá thư muốn gửi An..."</div>
+      <svg class="boy-svg" viewBox="0 0 240 270" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="105" cy="252" rx="48" ry="10" fill="rgba(0,0,0,0.45)" />
+        <rect x="82" y="198" width="18" height="48" rx="8" fill="#1e293b" />
+        <rect x="110" y="198" width="18" height="48" rx="8" fill="#1e293b" />
+        <ellipse cx="91" cy="248" rx="14" ry="7" fill="#f8fafc" />
+        <ellipse cx="119" cy="248" rx="14" ry="7" fill="#f8fafc" />
+        <path d="M74 128 C74 115, 136 115, 136 128 L138 202 C138 208, 72 208, 72 202 Z" fill="#fff1f2" />
+        <path d="M72 126 C72 115, 92 115, 96 120 L92 204 L68 200 Z" fill="#334155" />
+        <path d="M138 126 C138 115, 118 115, 114 120 L118 204 L142 200 Z" fill="#334155" />
+        <path d="M74 134 Q58 162 66 186" stroke="#334155" stroke-width="14" stroke-linecap="round" fill="none" />
+        <circle cx="66" cy="188" r="7" fill="#ffd9c4" />
+        <rect x="97" y="102" width="16" height="20" rx="6" fill="#ffd9c4" />
+        <circle cx="105" cy="78" r="32" fill="#ffd9c4" />
+        <path d="M72 78 C69 52, 82 36, 106 36 C129 36, 141 51, 138 78 C136 72, 134 65, 131 61 C124 53, 112 52, 98 54 C85 56, 76 62, 72 78 Z" fill="#1e1b18" />
+        <path d="M76 58 C82 42, 102 32, 126 37 C134 39, 139 46, 135 54 C126 48, 110 47, 94 52 C86 55, 80 57, 76 58 Z" fill="#292524" />
+        <path d="M90 48 Q106 40 124 44" stroke="#44403c" stroke-width="2" stroke-linecap="round" fill="none" />
+        <path d="M84 53 Q99 46 116 49" stroke="#3f3a36" stroke-width="1.6" stroke-linecap="round" fill="none" />
+        <ellipse cx="89" cy="86" rx="6" ry="3.5" fill="rgba(255, 120, 140, 0.45)" />
+        <ellipse cx="121" cy="86" rx="6" ry="3.5" fill="rgba(255, 120, 140, 0.45)" />
+        <path d="M89 77 Q94 72 99 77" stroke="#2d2420" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        <path d="M111 77 Q116 72 121 77" stroke="#2d2420" stroke-width="2.6" stroke-linecap="round" fill="none" />
+        <path d="M98 92 Q105 99 112 92" stroke="#c2415a" stroke-width="2.5" stroke-linecap="round" fill="none" />
+        <path d="M132 136 Q150 148 164 148" stroke="#334155" stroke-width="14" stroke-linecap="round" fill="none" />
+        <circle cx="166" cy="148" r="7.5" fill="#ffd9c4" />
+        <g class="held-letter">
+          <rect x="148" y="114" width="66" height="44" rx="5" fill="#fff7ed" stroke="#fda4af" stroke-width="2.5" />
+          <path d="M149 116 L181 140 L213 116" fill="none" stroke="#fb7185" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M181 136 c-2 -3 -7 -3 -7 1 c0 3 7 8 7 8 s7 -5 7 -8 c0 -4 -5 -4 -7 -1 z" fill="#e11d48" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- CẢNH 3: LÁ THƯ HIỆN RA -->
+  <div id="letter-overlay">
+    <div class="letter-card">
+      <div class="photo-box">
+        <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=400&q=80" alt="Ảnh kỷ niệm" />
+      </div>
+      <div class="letter-title">Gửi em, An à...</div>
+      <div class="letter-scroll" id="letter-scroll">
+        <div id="letter-text"></div>
+      </div>
+      <button class="close-btn" id="close-btn">Tiếp tục nhé ❤️</button>
+    </div>
+  </div>
+
+  <!-- CẢNH 4: CHÀNG TRAI TÓC IVY LEAGUE TẶNG HOA HỒNG CHO CÔ GÁI TÓC ĐUÔI NGỰA CAO MÀU ĐEN -->
+  <div id="rose-overlay">
+    <div class="rose-scene-wrapper">
+      <div class="rose-caption">"Tặng An một bó hoa hồng... Cho tớ cơ hội ở bên cậu nhé! ❤️"</div>
+
+      <svg class="rose-svg" viewBox="0 0 380 270" xmlns="http://www.w3.org/2000/svg">
+        <g class="floating-love">
+          <path d="M190 58 c-4 -7 -14 -7 -14 2 c0 7 14 17 14 17 s14 -10 14 -17 c0 -9 -10 -9 -14 -2 z" fill="#fb7185" />
+          <path d="M162 82 c-2.5 -4 -8 -4 -8 1.2 c0 4 8 9.5 8 9.5 s8 -5.5 8 -9.5 c0 -5.2 -5.5 -5.2 -8 -1.2 z" fill="#fda4af" opacity="0.85" />
+          <path d="M218 80 c-2.5 -4 -8 -4 -8 1.2 c0 4 8 9.5 8 9.5 s8 -5.5 8 -9.5 c0 -5.2 -5.5 -5.2 -8 -1.2 z" fill="#f43f5e" opacity="0.9" />
+        </g>
+
+        <ellipse cx="110" cy="252" rx="46" ry="9" fill="rgba(0,0,0,0.45)" />
+        <ellipse cx="272" cy="252" rx="46" ry="9" fill="rgba(0,0,0,0.45)" />
+
+        <!-- CHÀNG TRAI -->
+        <g transform="translate(5, 0)">
+          <rect x="82" y="198" width="18" height="48" rx="8" fill="#1e293b" />
+          <rect x="110" y="198" width="18" height="48" rx="8" fill="#1e293b" />
+          <ellipse cx="91" cy="248" rx="14" ry="7" fill="#f8fafc" />
+          <ellipse cx="119" cy="248" rx="14" ry="7" fill="#f8fafc" />
+          <path d="M74 128 C74 115, 136 115, 136 128 L138 202 C138 208, 72 208, 72 202 Z" fill="#fff1f2" />
+          <path d="M72 126 C72 115, 92 115, 96 120 L92 204 L68 200 Z" fill="#334155" />
+          <path d="M138 126 C138 115, 118 115, 114 120 L118 204 L142 200 Z" fill="#334155" />
+          <path d="M74 134 Q58 162 66 186" stroke="#334155" stroke-width="14" stroke-linecap="round" fill="none" />
+          <circle cx="66" cy="188" r="7" fill="#ffd9c4" />
+          <rect x="97" y="102" width="16" height="20" rx="6" fill="#ffd9c4" />
+          <circle cx="105" cy="78" r="32" fill="#ffd9c4" />
+          <path d="M72 78 C69 52, 82 36, 106 36 C129 36, 141 51, 138 78 C136 72, 134 65, 131 61 C124 53, 112 52, 98 54 C85 56, 76 62, 72 78 Z" fill="#1e1b18" />
+          <path d="M76 58 C82 42, 102 32, 126 37 C134 39, 139 46, 135 54 C126 48, 110 47, 94 52 C86 55, 80 57, 76 58 Z" fill="#292524" />
+          <path d="M90 48 Q106 40 124 44" stroke="#44403c" stroke-width="2" stroke-linecap="round" fill="none" />
+          <ellipse cx="92" cy="86" rx="5.5" ry="3.2" fill="rgba(255, 120, 140, 0.45)" />
+          <ellipse cx="122" cy="86" rx="5.5" ry="3.2" fill="rgba(255, 120, 140, 0.45)" />
+          <path d="M92 77 Q97 72 102 77" stroke="#2d2420" stroke-width="2.5" stroke-linecap="round" fill="none" />
+          <path d="M113 77 Q118 72 123 77" stroke="#2d2420" stroke-width="2.5" stroke-linecap="round" fill="none" />
+          <path d="M101 92 Q108 99 115 92" stroke="#c2415a" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path d="M132 136 Q150 148 166 148" stroke="#334155" stroke-width="14" stroke-linecap="round" fill="none" />
+          <circle cx="168" cy="148" r="7.5" fill="#ffd9c4" />
+        </g>
+
+        <!-- BÓ HOA HỒNG -->
+        <g class="bouquet-group">
+          <polygon points="154,124 212,124 185,174" fill="#fde68a" stroke="#f59e0b" stroke-width="1.5" />
+          <polygon points="160,126 206,126 185,170" fill="#fef3c7" />
+          <circle cx="185" cy="158" r="4" fill="#e11d48" />
+          <path d="M185 158 C174 150, 172 164, 185 158 Z" fill="#f43f5e" />
+          <path d="M185 158 C196 150, 198 164, 185 158 Z" fill="#f43f5e" />
+          <ellipse cx="162" cy="122" rx="10" ry="5" transform="rotate(-35 162 122)" fill="#22c55e" />
+          <ellipse cx="204" cy="122" rx="10" ry="5" transform="rotate(35 204 122)" fill="#16a34a" />
+          <ellipse cx="183" cy="108" rx="9" ry="5" fill="#15803d" />
+          <circle cx="170" cy="118" r="9.5" fill="#e11d48" />
+          <circle cx="170" cy="118" r="4.5" fill="#9f1239" />
+          <circle cx="196" cy="118" r="9.5" fill="#e11d48" />
+          <circle cx="196" cy="118" r="4.5" fill="#9f1239" />
+          <circle cx="183" cy="112" r="11" fill="#f43f5e" />
+          <circle cx="183" cy="112" r="5" fill="#be123c" />
+          <circle cx="175" cy="128" r="8.5" fill="#fb7185" />
+          <circle cx="175" cy="128" r="3.8" fill="#be123c" />
+          <circle cx="191" cy="128" r="8.5" fill="#fb7185" />
+          <circle cx="191" cy="128" r="3.8" fill="#be123c" />
+        </g>
+
+        <!-- CÔ GÁI TÓC ĐUÔI NGỰA CAO MÀU ĐEN -->
+        <g transform="translate(272, 0)">
+          <rect x="-18" y="206" width="12" height="40" rx="6" fill="#ffd9c4" />
+          <rect x="6" y="206" width="12" height="40" rx="6" fill="#ffd9c4" />
+          <ellipse cx="-12" cy="248" rx="12" ry="6" fill="#f43f5e" />
+          <ellipse cx="12" cy="248" rx="12" ry="6" fill="#f43f5e" />
+          <path d="M-24 128 C-24 116, 24 116, 24 128 L42 208 C42 214, -42 214, -42 208 Z" fill="#fda4af" />
+          <path d="M-22 128 C-22 116, 22 116, 22 128 L26 164 C26 168, -26 168, -26 164 Z" fill="#fff1f2" />
+          <rect x="-25" y="160" width="50" height="7" rx="3" fill="#fb7185" />
+          <path d="M-22 136 Q-40 150 -52 146" stroke="#ffd9c4" stroke-width="11" stroke-linecap="round" fill="none" />
+          <path d="M22 136 Q38 158 32 180" stroke="#ffd9c4" stroke-width="11" stroke-linecap="round" fill="none" />
+          <path d="M2 46 C12 24, 34 26, 40 48 C46 70, 44 92, 48 106 L53 108 C49 112, 45 113, 43 115 C45 124, 41 134, 33 139 C35 128, 32 118, 28 108 C22 92, 20 68, 2 46 Z" fill="#1a1a1d" stroke="#0d0d0f" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M-9 48 C-11 43, -5 41, -2 43 C1 39, 7 40, 8 44 C13 43, 15 48, 11 51 C4 52, -4 52, -9 48 Z" fill="#67e8f9" stroke="#0d0d0f" stroke-width="1.5" stroke-linejoin="round" />
+          <circle cx="-29" cy="83" r="6.5" fill="#ffd9c4" stroke="#2d2420" stroke-width="1.5" />
+          <circle cx="29" cy="83" r="6.5" fill="#ffd9c4" stroke="#2d2420" stroke-width="1.5" />
+          <rect x="-7" y="102" width="14" height="20" rx="6" fill="#ffd9c4" />
+          <circle cx="0" cy="78" r="29" fill="#ffd9c4" />
+          <path d="M-29 82 C-34 56, -20 45, 0 45 C20 45, 34 56, 29 82 C27 77, 25 73, 22 71 L21 75 C19 72, 16 71, 13 71 L11 75 C9 72, 5 70, 2 70 L0 74 C-3 71, -7 70, -10 71 L-12 75 C-14 72, -18 71, -21 72 L-23 76 C-25 76, -27 78, -29 82 Z" fill="#1a1a1d" stroke="#0d0d0f" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M-29 76 C-31 90, -29 102, -25 112 C-24 102, -23 89, -24 76 Z" fill="#1a1a1d" stroke="#0d0d0f" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M29 76 C31 90, 29 102, 25 112 C24 102, 23 89, 24 76 Z" fill="#1a1a1d" stroke="#0d0d0f" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M-12 58 Q-10 52 -5 50" stroke="#3f3f46" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <path d="M0 57 Q0 51 1 49" stroke="#3f3f46" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <path d="M12 58 Q10 52 6 50" stroke="#3f3f46" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          <ellipse cx="-14" cy="86" rx="5.5" ry="3.2" fill="rgba(255, 95, 125, 0.5)" />
+          <ellipse cx="14" cy="86" rx="5.5" ry="3.2" fill="rgba(255, 95, 125, 0.5)" />
+          <path d="M-16 77 Q-11 72 -6 77" stroke="#2d2420" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path d="M6 77 Q11 72 16 77" stroke="#2d2420" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <path d="M-6 92 Q0 98 6 92" stroke="#e11d48" stroke-width="2.3" stroke-linecap="round" fill="none" />
+        </g>
+      </svg>
+
+      <button class="restart-btn" id="restart-btn">Tiếp tục nhé ❤️</button>
+    </div>
+  </div>
+
+  <!-- CẢNH 5: VIDEO BÊN PHẢI + CHỮ BÊN TRÁI + TRÁI TIM ĐỎ BAY -->
+  <div id="video-overlay">
+    <div class="red-hearts-layer" id="red-hearts-layer"></div>
+
+    <div class="video-layout">
+      <div class="video-left">
+        <div class="love-title">Em yêu chị ❤️</div>
+        <button class="restart-btn" id="video-next-btn">Tiếp tục nhé ❤️</button>
+      </div>
+
+      <div class="video-right">
+        <div class="video-frame">
+          <video id="end-video" src="1796839386144_759708223739120813_3121463637959358327.mp4" controls playsinline loop></video>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CẢNH 6: CÂU HỎI "ĐỒNG Ý LÀM NGƯỜI YÊU TỚ NHÁ?" -->
+  <div id="question-overlay">
+    <div class="question-box">
+      <div class="question-text">Đồng ý làm người yêu tớ nhá? ❤️</div>
+      <div class="choice-buttons">
+        <button class="btn-yes" id="btn-yes">Có ❤️</button>
+        <button class="btn-no" id="btn-no">Không</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CẢNH 7: HỘP QUÀ MỞ RA MẨU GIẤY "CHÚC BẠN MAY MẮN LẦN SAU" -->
+  <div id="gift-overlay">
+    <div class="gift-title" id="gift-title">Chạm vào hộp quà để mở bất ngờ nhé! 🎁</div>
+    <div class="gift-stage" id="gift-stage">
+      <div class="gift-note">
+        🎉 Chúc bạn may mắn lần sau! 😆
+      </div>
+      <div class="gift-box">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-lid">
+          <div class="gift-bow"></div>
+        </div>
+      </div>
+    </div>
+    <button class="restart-btn" id="final-restart-btn">Xem lại từ đầu ❤️</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const hint = document.getElementById('hint');
+    const boyOverlay = document.getElementById('boy-overlay');
+    const letterOverlay = document.getElementById('letter-overlay');
+    const letterScroll = document.getElementById('letter-scroll');
+    const letterTextEl = document.getElementById('letter-text');
+    const closeBtn = document.getElementById('close-btn');
+    const roseOverlay = document.getElementById('rose-overlay');
+    const restartBtn = document.getElementById('restart-btn');
+    const videoOverlay = document.getElementById('video-overlay');
+    const endVideo = document.getElementById('end-video');
+    const videoNextBtn = document.getElementById('video-next-btn');
+    const redHeartsLayer = document.getElementById('red-hearts-layer');
+    const questionOverlay = document.getElementById('question-overlay');
+    const btnYes = document.getElementById('btn-yes');
+    const btnNo = document.getElementById('btn-no');
+    const giftOverlay = document.getElementById('gift-overlay');
+    const giftStage = document.getElementById('gift-stage');
+    const giftTitle = document.getElementById('gift-title');
+    const finalRestartBtn = document.getElementById('final-restart-btn');
+
+    let W, H, cx, cy, scale;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      cx = W / 2;
+      cy = H / 2 - 20;
+      scale = Math.min(W, H) * 0.0155;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const MESSAGE =
+      "Nếu tình yêu anh dành cho em vẫn chưa đủ để khiến em cảm thấy an tâm mà dựa vào, thì xin em hãy nhìn lại một chút, một chút thôi...\n\nPhía sau nàng là một chàng trai ngây ngô muốn được yêu và che chở em ấy.\n\nNếu với em tình yêu này vẫn là chưa đủ... thì em ơi, em ơi... anh cũng chẳng biết phải làm sao nữa.\n\nAn ơi, cho tớ cơ hội nhé! ❤️";
+
+    const WISHES = [
+      "Mãi yêu em ❤️",
+      "An ơi, cho tớ cơ hội nhé!",
+      "Cảm ơn vì đã xuất hiện",
+      "Chỉ muốn được che chở cho em",
+      "Bình yên nhất là cạnh An"
+    ];
+
+    // Trạng thái: 'intro' -> 'heart' -> 'boy' -> 'letter' -> 'rose' -> 'video' -> 'question' -> 'gift'
+    let stage = 'intro';
+    let stageTime = 0;
+    let typedIndex = 0;
+    let typingTimer = null;
+    let redHeartTimer = null;
+
+    function heartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      return { x: x * scale, y: y * scale };
+    }
+
+    function getHeartbeat(time) {
+      const cycle = (time % 65) / 65;
+      if (cycle < 0.14) return 1 + Math.sin((cycle / 0.14) * Math.PI) * 0.12;
+      if (cycle > 0.22 && cycle < 0.34) return 1 + Math.sin(((cycle - 0.22) / 0.12) * Math.PI) * 0.075;
+      return 1;
+    }
+
+    const PARTICLE_COUNT = 1600;
+    const particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const fill = Math.pow(Math.random(), 0.45);
+      const hp = heartPoint(t);
+      particles.push({
+        x: cx + (Math.random() - 0.5) * W * 1.2,
+        y: cy + (Math.random() - 0.5) * H * 1.2,
+        hx: hp.x * fill,
+        hy: hp.y * fill,
+        bx: (Math.random() - 0.5) * W * 0.9,
+        by: (Math.random() - 0.5) * H * 0.9,
+        size: Math.random() * 2.1 + 0.8,
+        speed: Math.random() * 0.06 + 0.035,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const floorDots = Array.from({ length: 420 }, () => ({
+      x: Math.random(),
+      y: 0.68 + Math.random() * 0.32,
+      r: Math.random() * 1.7 + 0.4,
+      a: Math.random() * 0.65 + 0.15,
+      s: Math.random() * 0.0005 + 0.0001
+    }));
+
+    const floatingHearts = Array.from({ length: 24 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size: Math.random() * 10 + 6,
+      vy: Math.random() * 0.6 + 0.25,
+      a: Math.random() * 0.45 + 0.15
+    }));
+
+    function drawMiniHeart(x, y, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.beginPath();
+      ctx.moveTo(0, size * 0.3);
+      ctx.bezierCurveTo(0, -size * 0.3, -size, -size * 0.3, -size, size * 0.3);
+      ctx.bezierCurveTo(-size, size * 0.9, 0, size * 1.2, 0, size * 1.5);
+      ctx.bezierCurveTo(0, size * 1.2, size, size * 0.9, size, size * 0.3);
+      ctx.bezierCurveTo(size, -size * 0.3, 0, -size * 0.3, 0, size * 0.3);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function startTyping() {
+      clearInterval(typingTimer);
+      letterTextEl.textContent = '';
+      letterScroll.scrollTop = 0;
+      typedIndex = 0;
+      typingTimer = setInterval(() => {
+        if (typedIndex < MESSAGE.length) {
+          letterTextEl.textContent += MESSAGE[typedIndex++];
+          letterScroll.scrollTop = letterScroll.scrollHeight;
+        } else {
+          clearInterval(typingTimer);
+        }
+      }, 45);
+    }
+
+    function spawnRedHearts() {
+      clearInterval(redHeartTimer);
+      redHeartTimer = setInterval(() => {
+        if (stage !== 'video') return;
+        const heart = document.createElement('span');
+        heart.className = 'floating-red-heart';
+        heart.textContent = '❤';
+        heart.style.left = Math.random() * 96 + '%';
+        heart.style.fontSize = (14 + Math.random() * 18) + 'px';
+        const duration = 5 + Math.random() * 4;
+        heart.style.animationDuration = duration + 's';
+        redHeartsLayer.appendChild(heart);
+        setTimeout(() => heart.remove(), duration * 1000 + 200);
+      }, 450);
+    }
+
+    // Cảnh 1 -> Cảnh 2
+    canvas.addEventListener('click', () => {
+      if (stage === 'heart' || stage === 'intro') {
+        stage = 'boy';
+        boyOverlay.classList.add('show');
+        hint.textContent = 'Chạm vào lá thư trên tay anh ấy để mở...';
+      }
+    });
+
+    // Cảnh 2 -> Cảnh 3
+    boyOverlay.addEventListener('click', () => {
+      if (stage === 'boy') {
+        stage = 'letter';
+        boyOverlay.classList.remove('show');
+        letterOverlay.classList.add('show');
+        hint.style.opacity = '0';
+        startTyping();
+      }
+    });
+
+    // Cảnh 3 -> Cảnh 4
+    closeBtn.addEventListener('click', () => {
+      clearInterval(typingTimer);
+      letterOverlay.classList.remove('show');
+      stage = 'rose';
+      roseOverlay.classList.add('show');
+      hint.style.opacity = '0';
+    });
+
+    // Cảnh 4 -> Cảnh 5 (Video)
+    restartBtn.addEventListener('click', () => {
+      roseOverlay.classList.remove('show');
+      stage = 'video';
+      videoOverlay.classList.add('show');
+      hint.style.opacity = '0';
+      endVideo.currentTime = 0;
+      endVideo.play().catch(() => {});
+      spawnRedHearts();
+    });
+
+    // Cảnh 5 -> Cảnh 6 (Câu hỏi chọn Có / Không)
+    videoNextBtn.addEventListener('click', () => {
+      clearInterval(redHeartTimer);
+      endVideo.pause();
+      videoOverlay.classList.remove('show');
+      redHeartsLayer.innerHTML = '';
+      stage = 'question';
+      btnNo.style.position = 'static';
+      btnNo.style.left = '';
+      btnNo.style.top = '';
+      questionOverlay.classList.add('show');
+    });
+
+    // Nút "Không" chạy linh tinh không cho bấm
+    function runAwayNoButton(e) {
+      if (e) e.preventDefault();
+      btnNo.style.position = 'fixed';
+      const pad = 24;
+      const maxX = window.innerWidth - btnNo.offsetWidth - pad;
+      const maxY = window.innerHeight - btnNo.offsetHeight - pad;
+      const randomX = pad + Math.random() * Math.max(20, maxX - pad);
+      const randomY = pad + Math.random() * Math.max(20, maxY - pad);
+      btnNo.style.left = randomX + 'px';
+      btnNo.style.top = randomY + 'px';
+      btnNo.style.zIndex = '35';
+    }
+
+    btnNo.addEventListener('mouseenter', runAwayNoButton);
+    btnNo.addEventListener('touchstart', runAwayNoButton, { passive: false });
+    btnNo.addEventListener('click', runAwayNoButton);
+
+    // Cảnh 6 -> Cảnh 7 khi chọn "Có"
+    btnYes.addEventListener('click', () => {
+      questionOverlay.classList.remove('show');
+      stage = 'gift';
+      giftStage.classList.remove('opened');
+      giftTitle.textContent = 'Chạm vào hộp quà để mở bất ngờ nhé! 🎁';
+      giftOverlay.classList.add('show');
+    });
+
+    // Chạm vào hộp quà -> bật nắp ra mẩu giấy
+    giftStage.addEventListener('click', () => {
+      if (!giftStage.classList.contains('opened')) {
+        giftStage.classList.add('opened');
+        giftTitle.textContent = 'Tèn ten... Hộp quà đã mở rồi đây! 😆';
+      }
+    });
+
+    // Cảnh 7 -> Quay lại Cảnh 1
+    finalRestartBtn.addEventListener('click', () => {
+      giftOverlay.classList.remove('show');
+      giftStage.classList.remove('opened');
+      btnNo.style.position = 'static';
+      btnNo.style.left = '';
+      btnNo.style.top = '';
+      stage = 'heart';
+      hint.style.opacity = '1';
+      hint.textContent = 'Chạm vào trái tim để nhận thư nhé...';
+    });
+
+    setInterval(() => {
+      if (stage === 'heart' || stage === 'intro') {
+        const el = document.createElement('div');
+        el.className = 'floating-wish';
+        el.textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+        el.style.top = (66 + Math.random() * 20) + '%';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 14500);
+      }
+    }, 3200);
+
+    function animate() {
+      stageTime++;
+      if (stage === 'intro' && stageTime > 120) stage = 'heart';
+
+      ctx.fillStyle = 'rgba(12, 3, 8, 0.28)';
+      ctx.fillRect(0, 0, W, H);
+
+      for (const d of floorDots) {
+        d.x = (d.x + d.s) % 1;
+        ctx.fillStyle = stage === 'intro'
+          ? `rgba(255, 220, 140, ${d.a})`
+          : `rgba(255, 95, 115, ${d.a})`;
+        ctx.beginPath();
+        ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const h of floatingHearts) {
+        h.y -= h.vy;
+        if (h.y < -20) {
+          h.y = H + 20;
+          h.x = Math.random() * W;
+        }
+        const c = stage === 'intro'
+          ? `rgba(255, 215, 130, ${h.a})`
+          : `rgba(255, 80, 110, ${h.a})`;
+        drawMiniHeart(h.x, h.y, h.size, c);
+      }
+
+      const beat = getHeartbeat(stageTime);
+
+      for (const p of particles) {
+        let tx, ty;
+        if (stage !== 'intro' && stage !== 'heart') {
+          tx = cx + p.bx;
+          ty = cy + p.by;
+        } else {
+          tx = cx + p.hx * beat;
+          ty = cy + p.hy * beat;
+        }
+
+        p.x += (tx - p.x) * p.speed;
+        p.y += (ty - p.y) * p.speed;
+
+        const twinkle = 0.6 + 0.4 * Math.sin(stageTime * 0.1 + p.phase);
+        if (stage === 'intro') {
+          ctx.fillStyle = `rgba(255, 220, 135, ${twinkle})`;
+        } else {
+          ctx.fillStyle = `rgba(255, ${40 + Math.floor(twinkle * 60)}, ${55 + Math.floor(twinkle * 35)}, ${twinkle})`;
+        }
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
